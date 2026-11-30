@@ -1,0 +1,235 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* El modo oscuro es el predeterminado: las variantes dark: de shadcn
+   aplican siempre, salvo que <html> tenga data-theme="light". */
+@custom-variant dark (&:is(:root:not([data-theme="light"]) *));
+
+/* ------------------------------------------------------------------
+   HABITUS GYM · tokens de diseño
+   Paleta PROVISORIA: se cambia solo acá, en :root.
+   Concepto: piso de caucho, tiza de magnesio, cinta cobalto.
+   ------------------------------------------------------------------ */
+
+:root {
+  /* Paleta (modo oscuro = identidad principal) */
+  --caucho: #17181b;       /* fondo */
+  --plomo: #212328;        /* superficies */
+  --plomo-alto: #2b2e34;   /* superficies elevadas, bordes */
+  --tiza: #ece8df;         /* texto principal */
+  --ceniza: #9d9b94;       /* texto secundario */
+  --cobalto: #3f59f2;      /* acción principal */
+  --verde: #5fb37c;        /* al día */
+  --ambar: #e0a93b;        /* prueba / por vencer */
+  --rojo: #e5604d;         /* vencida / error */
+
+  /* Escala tipográfica (celular, base 16 px) */
+  --text-dato-destacado: 3rem;       /* 48 */
+  --lh-dato-destacado: 3.25rem;      /* 52 */
+  --text-h1: 2rem;                   /* 32 */
+  --lh-h1: 2.25rem;                  /* 36 */
+  --text-h2: 1.5rem;                 /* 24 */
+  --lh-h2: 1.75rem;                  /* 28 */
+  --text-h3: 1.125rem;               /* 18 */
+  --lh-h3: 1.5rem;                   /* 24 */
+  --text-body: 1rem;                 /* 16 */
+  --lh-body: 1.5rem;                 /* 24 */
+  --text-secondary: 0.875rem;        /* 14 */
+  --lh-secondary: 1.25rem;           /* 20 */
+  --text-label: 0.75rem;             /* 12 */
+  --lh-label: 1rem;                  /* 16 */
+
+  --radius: 0.5rem;
+
+  /* Tokens que consume shadcn/ui */
+  --background: var(--caucho);
+  --foreground: var(--tiza);
+  --card: var(--plomo);
+  --card-foreground: var(--tiza);
+  --popover: var(--plomo);
+  --popover-foreground: var(--tiza);
+  --primary: var(--cobalto);
+  --primary-foreground: #ffffff;
+  --secondary: var(--plomo-alto);
+  --secondary-foreground: var(--tiza);
+  --muted: var(--plomo);
+  --muted-foreground: var(--ceniza);
+  --accent: var(--plomo-alto);
+  --accent-foreground: var(--tiza);
+  --destructive: var(--rojo);
+  --border: var(--plomo-alto);
+  --input: var(--plomo-alto);
+  --ring: var(--cobalto);
+}
+
+/* Modo claro opcional: se activa con data-theme="light" en <html> */
+:root[data-theme="light"] {
+  --caucho: #f4f2ec;
+  --plomo: #ffffff;
+  --plomo-alto: #dedbd2;
+  --tiza: #17181b;
+  --ceniza: #5d5b55;
+  --cobalto: #2f47d6;
+  --verde: #2f7d4f;
+  --ambar: #9a6a0a;
+  --rojo: #c23b29;
+}
+
+/* Escritorio: títulos un escalón más arriba, cuerpo igual */
+@media (min-width: 768px) {
+  :root {
+    --text-h1: 2.5rem;               /* 40 */
+    --lh-h1: 2.75rem;
+    --text-h2: 1.75rem;              /* 28 */
+    --lh-h2: 2rem;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Estados de socio y cuota */
+  --color-ok: var(--verde);
+  --color-warn: var(--ambar);
+  --color-danger: var(--rojo);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  /* Los componentes de shadcn usan font-sans y font-heading */
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  body {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Jerarquía tipográfica
+   ------------------------------------------------------------------ */
+@layer components {
+  .t-h1 {
+    font-family: var(--font-display), "Arial Narrow", sans-serif;
+    font-weight: 800;
+    font-size: var(--text-h1);
+    line-height: var(--lh-h1);
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+  }
+
+  .t-h2 {
+    font-family: var(--font-display), "Arial Narrow", sans-serif;
+    font-weight: 700;
+    font-size: var(--text-h2);
+    line-height: var(--lh-h2);
+    letter-spacing: 0.01em;
+  }
+
+  .t-h3 {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 600;
+    font-size: var(--text-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .t-body {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+
+  .t-secondary {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 400;
+    font-size: var(--text-secondary);
+    line-height: var(--lh-secondary);
+    color: var(--muted-foreground);
+  }
+
+  .t-button {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 600;
+    font-size: var(--text-body);
+    line-height: 1;
+  }
+
+  /* Datos: pesos, series, horarios, importes */
+  .t-dato {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .t-dato-destacado {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: var(--text-dato-destacado);
+    line-height: var(--lh-dato-destacado);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .t-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+}
