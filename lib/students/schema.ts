@@ -20,8 +20,9 @@ export const studentSchema = z.object({
   last_name: z.string().trim().min(1, "Escribí el apellido.").max(80),
   document_number: z
     .string()
+    .max(10, "Revisá el DNI.")
     .transform((value) => value.replace(/[.\s]/g, ""))
-    .pipe(optional(z.string().regex(/^[A-Za-z0-9]{6,12}$/, "Revisá el documento."))),
+    .pipe(optional(z.string().regex(/^\d{6,8}$/, "El DNI lleva solo números (entre 6 y 8)."))),
   birth_date: z
     .string()
     .pipe(optional(z.iso.date("Revisá la fecha de nacimiento.")))
@@ -32,6 +33,7 @@ export const studentSchema = z.object({
   phone: z
     .string()
     .trim()
+    .max(25, "El celular es demasiado largo.")
     .pipe(
       optional(
         z.string().refine(
@@ -40,7 +42,7 @@ export const studentSchema = z.object({
         ),
       ),
     ),
-  email: z.string().trim().pipe(optional(z.email("Revisá el correo."))),
+  email: z.string().trim().max(254, "El correo es demasiado largo.").pipe(optional(z.email("Revisá el correo."))),
   status: z.enum(STATUSES),
 });
 

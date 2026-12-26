@@ -70,6 +70,7 @@ export default async function StudentsPage({
         <input
           name="q"
           type="search"
+          maxLength={80}
           defaultValue={search}
           aria-label="Buscar por nombre, DNI o número de socio"
           placeholder="Nombre, DNI o N.º de socio"

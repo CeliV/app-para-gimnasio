@@ -7,7 +7,7 @@ import { getMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
-  email: z.email("Escribí un correo válido."),
+  email: z.email("Escribí un correo válido.").max(254),
   password: z.string().min(1, "Escribí tu contraseña."),
 });
 

@@ -13,12 +13,13 @@ export function CreateUserForm() {
     <form action={action} className="space-y-4">
       <label className="block space-y-1">
         <span className="t-secondary">Nombre y apellido</span>
-        <input name="fullName" required defaultValue={state.fullName} className={field} />
+        <input name="fullName" maxLength={120} required defaultValue={state.fullName} className={field} />
       </label>
       <label className="block space-y-1">
         <span className="t-secondary">Correo</span>
         <input
           name="email"
+          maxLength={254}
           type="email"
           autoComplete="off"
           required
@@ -33,6 +34,7 @@ export function CreateUserForm() {
           type="password"
           autoComplete="new-password"
           minLength={8}
+          maxLength={72}
           required
           className={field}
         />

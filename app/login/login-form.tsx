@@ -15,6 +15,7 @@ export function LoginForm() {
         <span className="t-secondary">Correo</span>
         <input
           name="email"
+          maxLength={254}
           type="email"
           autoComplete="email"
           required
@@ -26,6 +27,7 @@ export function LoginForm() {
         <span className="t-secondary">Contraseña</span>
         <input
           name="password"
+          maxLength={72}
           type="password"
           autoComplete="current-password"
           required
