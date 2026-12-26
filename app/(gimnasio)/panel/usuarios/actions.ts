@@ -9,7 +9,7 @@ const schema = z.object({
   fullName: z.string().trim().min(1, "Escribí el nombre.").max(120, "El nombre es demasiado largo."),
   email: z.email("Escribí un correo válido.").max(254, "El correo es demasiado largo."),
   password: z.string().min(8, "La contraseña necesita al menos 8 caracteres.").max(72, "La contraseña admite hasta 72 caracteres."),
-  // Las cuentas de alumno se crean en el módulo 4, vinculadas a su ficha.
+  // Las cuentas de alumno se crean desde la ficha de cada alumno.
   role: z.enum(["administrador", "recepcion", "profesor"]),
 });
 

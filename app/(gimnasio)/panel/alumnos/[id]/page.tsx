@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { STAFF_ROLES } from "@/lib/auth/roles";
@@ -6,6 +7,7 @@ import { requireMember } from "@/lib/auth/session";
 import { STATUS_LABELS, STATUSES } from "@/lib/students/schema";
 import { createClient } from "@/lib/supabase/server";
 import { StudentForm } from "../student-form";
+import { AccountForm } from "./account-form";
 
 export const metadata: Metadata = { title: "Ficha del alumno" };
 
@@ -18,11 +20,20 @@ const studentSchema = z.object({
   phone: z.string().nullable(),
   email: z.string().nullable(),
   status: z.enum(STATUSES),
+  user_id: z.uuid().nullable(),
 });
 
 const logSchema = z.array(
   z.object({ id: z.uuid(), to_status: z.enum(STATUSES), created_at: z.string() }),
 );
+
+function ageFrom(birthDate: string): number {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
+  const years = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return today.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "short",
@@ -31,7 +42,7 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
 });
 
 export default async function StudentPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireMember(STAFF_ROLES);
+  const member = await requireMember(STAFF_ROLES);
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
@@ -39,7 +50,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   const [student, log] = await Promise.all([
     supabase
       .from("students")
-      .select("member_number, first_name, last_name, document_number, birth_date, phone, email, status")
+      .select("member_number, first_name, last_name, document_number, birth_date, phone, email, status, user_id")
       .eq("id", id)
       .maybeSingle(),
     supabase
@@ -60,9 +71,29 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         <h1 className="t-h1">
           {data.first_name} {data.last_name}
         </h1>
-        <p className="t-secondary">Socio {data.member_number}</p>
+        <p className="t-secondary">
+          Socio {data.member_number}
+          {data.birth_date && `, ${ageFrom(data.birth_date)} años`}
+        </p>
+        <Link
+          href={`/panel/alumnos/${id}/salud`}
+          prefetch={false}
+          className="t-button mt-3 inline-flex min-h-12 items-center rounded-md border px-4"
+        >
+          Ficha de salud
+        </Link>
       </div>
       <StudentForm id={id} initial={data} />
+      {member.role === "administrador" && (
+        <section className="space-y-3">
+          <h2 className="t-h2">Acceso a la app</h2>
+          {data.user_id ? (
+            <p className="t-body">Ya tiene cuenta de acceso.</p>
+          ) : (
+            <AccountForm studentId={id} email={data.email ?? ""} />
+          )}
+        </section>
+      )}
       <section className="space-y-2">
         <h2 className="t-h2">Historial de estados</h2>
         <ul className="divide-y">
