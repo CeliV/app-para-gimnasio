@@ -32,8 +32,8 @@ Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Supabase (PostgreSQL,
 | Variable | Descripción |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto de Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública de Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Clave de servicio (solo servidor, nunca en el cliente) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública de Supabase |
+| `SUPABASE_SECRET_KEY` | Clave de servicio (solo servidor, nunca en el cliente) |
 
 ## Estado del proyecto
 
