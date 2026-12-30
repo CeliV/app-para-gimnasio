@@ -28,12 +28,16 @@ export async function createStudentAccount(
 
   // El cliente admin saltea RLS: todas las consultas filtran por gimnasio.
   const supabase = createAdminClient();
-  const { data: student } = await supabase
+  const { data: student, error: studentError } = await supabase
     .from("students")
     .select("first_name, last_name, user_id")
     .eq("id", parsed.data.studentId)
     .eq("gym_id", admin.gym_id)
     .maybeSingle();
+  if (studentError) {
+    console.error("Cuenta de alumno:", studentError.code, studentError.message);
+    return { email, error: "No se pudo leer el alumno. Revisá la terminal." };
+  }
   if (!student) return { email, error: "Alumno no encontrado." };
   if (student.user_id) return { email, error: "El alumno ya tiene cuenta." };
 
