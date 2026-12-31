@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { StudentForm } from "../student-form";
 import { AccountForm } from "./account-form";
 import { FeeSection } from "./fee-section";
+import { RoutineHistory } from "./routine-history";
 
 export const metadata: Metadata = { title: "Ficha del alumno" };
 
@@ -85,6 +86,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         </Link>
       </div>
       <FeeSection studentId={id} canCharge={member.role !== "profesor"} />
+      <RoutineHistory studentId={id} />
       <StudentForm id={id} initial={data} />
       {member.role === "administrador" && (
         <section className="space-y-3">
