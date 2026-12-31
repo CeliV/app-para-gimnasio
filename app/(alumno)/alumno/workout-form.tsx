@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { saveWorkout, type WorkoutState } from "./workout-actions";
+import { enqueue, flush, remove } from "@/lib/offline/queue";
+import { workoutSchema, type WorkoutInput } from "@/lib/workouts";
+import type { WorkoutState } from "./workout-actions";
 
 export type WorkoutRow = {
   key: string;
@@ -22,11 +24,13 @@ function newId(): string {
 }
 
 export function WorkoutForm({
+  studentId,
   routineId,
   day,
   initialRows,
   exercises,
 }: {
+  studentId: string;
   routineId: string;
   day: number;
   initialRows: WorkoutRow[];
@@ -37,6 +41,7 @@ export function WorkoutForm({
   const [pending, startTransition] = useTransition();
   // El mismo id se reutiliza si hay que reintentar, para no duplicar.
   const workoutId = useRef<string | null>(null);
+  const performedAt = useRef("");
 
   const change = (key: string, patch: Partial<WorkoutRow>) => {
     workoutId.current = null;
@@ -46,24 +51,38 @@ export function WorkoutForm({
 
   const submit = () =>
     startTransition(async () => {
-      workoutId.current ??= newId();
-      try {
-        setState(
-          await saveWorkout({
-            workoutId: workoutId.current,
-            routineId,
-            day,
-            exercises: rows.map((row) => ({
-              exercise_id: row.exercise_id,
-              sets: toNumber(row.sets),
-              reps: toNumber(row.reps),
-              weight_kg: row.weight.trim() ? toNumber(row.weight) : null,
-            })),
-          }),
-        );
-      } catch {
-        setState({ error: "Sin conexión. Probá de nuevo." });
+      if (!workoutId.current) {
+        workoutId.current = newId();
+        performedAt.current = new Date().toISOString();
       }
+      const payload: WorkoutInput = {
+        workoutId: workoutId.current,
+        routineId,
+        day,
+        performedAt: performedAt.current,
+        exercises: rows.map((row) => ({
+          exercise_id: row.exercise_id,
+          sets: toNumber(row.sets),
+          reps: toNumber(row.reps),
+          weight_kg: row.weight.trim() ? toNumber(row.weight) : null,
+        })),
+      };
+      const valid = workoutSchema.safeParse(payload);
+      if (!valid.success) return setState({ error: valid.error.issues[0].message });
+
+      try {
+        // Primero se guarda en el celular, así no se pierde si se corta la conexión.
+        await enqueue(studentId, payload);
+      } catch {
+        return setState({ error: "No se pudo guardar en este celular." });
+      }
+      const result = await flush(studentId, payload.workoutId);
+      if (result === "sent") return setState({ success: "Entrenamiento guardado." });
+      if (result === "pending") {
+        return setState({ success: "Guardado en el celular. Se envía al volver la conexión." });
+      }
+      await remove(payload.workoutId);
+      setState({ error: result.error });
     });
 
   const inputs = [

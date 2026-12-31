@@ -5,7 +5,8 @@ import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { workoutSchema } from "@/lib/workouts";
 
-export type WorkoutState = { error?: string; success?: string };
+// retry: conviene volver a intentar el envío más tarde.
+export type WorkoutState = { error?: string; success?: string; retry?: boolean };
 
 export async function saveWorkout(input: unknown): Promise<WorkoutState> {
   await requireMember(["alumno"]);
@@ -18,10 +19,12 @@ export async function saveWorkout(input: unknown): Promise<WorkoutState> {
     p_routine_id: parsed.data.routineId,
     p_day: parsed.data.day,
     p_exercises: parsed.data.exercises,
+    p_performed_at: parsed.data.performedAt,
   });
   if (error) {
     console.error("Entrenamiento:", error.code, error.message);
     return {
+      retry: !["40001", "22023", "42501"].includes(error.code),
       error:
         error.code === "40001"
           ? "Tu rutina cambió. Recargá la página."

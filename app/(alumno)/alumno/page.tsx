@@ -6,6 +6,7 @@ import { getOwnStudent, listOwnAssignments, listRoutineExercises } from "@/lib/s
 import { createClient } from "@/lib/supabase/server";
 import { getOwnProgress } from "@/lib/workouts-data";
 import { ChangeForm } from "./change-form";
+import { WarmCache } from "@/components/pwa/warm-cache";
 import { WorkoutForm } from "./workout-form";
 
 export const metadata: Metadata = { title: "Mi rutina" };
@@ -53,6 +54,7 @@ export default async function StudentPage({
             <p className="t-h3">{current.routines.name}</p>
             <p className="t-secondary">{current.routines.description}</p>
           </div>
+          <WarmCache urls={["/alumno", ...days.map((d) => `/alumno?dia=${d}`), "/alumno/rutinas", "/alumno/progreso"]} />
           <nav aria-label="Días" className="flex gap-2 overflow-x-auto">
             {days.map((item) => (
               <Link
@@ -69,6 +71,7 @@ export default async function StudentPage({
           </nav>
           <WorkoutForm
             key={day}
+            studentId={student.id}
             routineId={current.routine_id}
             day={day}
             exercises={exercises}
