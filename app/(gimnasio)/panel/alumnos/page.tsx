@@ -4,6 +4,7 @@ import { z } from "zod";
 import { STAFF_ROLES } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { STATUS_LABELS } from "@/lib/students/schema";
+import { searchFilters } from "@/lib/students/search";
 import { messageFor, NEW_DAYS, parseView, VIEWS } from "@/lib/students/views";
 import { whatsappUrl } from "@/lib/students/whatsapp";
 import { createClient } from "@/lib/supabase/server";
@@ -62,17 +63,7 @@ export default async function StudentsPage({
     query = query.eq("status", "activo").gte("days_absent", absenceDays);
   }
 
-  // Se quitan los caracteres con significado en los filtros de PostgREST.
-  const terms = search.replace(/[,()"\\%*_.:]/g, " ").split(/\s+/).filter(Boolean);
-  for (const term of terms) {
-    const filters = [
-      `first_name.ilike.%${term}%`,
-      `last_name.ilike.%${term}%`,
-      `document_number.ilike.%${term}%`,
-    ];
-    if (/^\d{1,9}$/.test(term)) filters.push(`member_number.eq.${term}`);
-    query = query.or(filters.join(","));
-  }
+  for (const filter of searchFilters(search)) query = query.or(filter);
 
   const { data, error } = await query;
   if (error) throw new Error("No se pudo cargar la lista de alumnos");

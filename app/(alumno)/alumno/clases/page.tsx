@@ -12,7 +12,7 @@ export default async function StudentClassesPage() {
   await requireMember(["alumno"]);
   const student = await getOwnStudent();
   if (!student) return <p className="t-body">Tu cuenta no tiene ficha. Consultá en el gimnasio.</p>;
-  const sessions = await listSessions(90);
+  const sessions = (await listSessions(90)).filter((s) => new Date(s.starts_at) > new Date());
   const mine = sessions.filter((s) => s.my_enrollment_id);
 
   const card = (session: ClassSession) => {

@@ -23,6 +23,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link href="/panel/rutinas" className="t-button flex min-h-12 items-center px-3">
             Rutinas
           </Link>
+          {member.role !== "profesor" && (
+            <Link href="/panel/asistencia" className="t-button flex min-h-12 items-center px-3">
+              Hoy
+            </Link>
+          )}
           <Link href="/panel/clases" className="t-button flex min-h-12 items-center px-3">
             Clases
           </Link>
