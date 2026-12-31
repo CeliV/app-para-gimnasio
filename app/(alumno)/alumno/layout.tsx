@@ -12,6 +12,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
           <Link href="/alumno" className="t-button flex min-h-12 items-center px-2">Mi rutina</Link>
           <Link href="/alumno/rutinas" className="t-button flex min-h-12 items-center px-2">Mis rutinas</Link>
           <Link href="/alumno/progreso" className="t-button flex min-h-12 items-center px-2">Mi progreso</Link>
+          <Link href="/alumno/clases" className="t-button flex min-h-12 items-center px-2">Clases</Link>
           <Link href="/alumno/ficha" className="t-button flex min-h-12 items-center px-2">Mi ficha</Link>
         </nav>
         <form action={signOut}>
