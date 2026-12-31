@@ -13,9 +13,8 @@ export function whatsappNumber(phone: string): string | null {
   return digits.length === 10 ? `549${digits}` : null;
 }
 
-export function whatsappUrl(phone: string | null, firstName: string): string | null {
+export function whatsappUrl(phone: string | null, text: string): string | null {
   const number = phone ? whatsappNumber(phone) : null;
   if (!number) return null;
-  const text = `¡Hola ${firstName}! Te escribimos de Habitus Gym.`;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }

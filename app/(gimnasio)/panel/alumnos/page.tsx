@@ -4,8 +4,10 @@ import { z } from "zod";
 import { STAFF_ROLES } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { STATUS_LABELS } from "@/lib/students/schema";
+import { messageFor, NEW_DAYS, parseView, VIEWS } from "@/lib/students/views";
 import { whatsappUrl } from "@/lib/students/whatsapp";
 import { createClient } from "@/lib/supabase/server";
+import { AbsenceForm } from "./absence-form";
 
 export const metadata: Metadata = { title: "Alumnos" };
 
@@ -25,10 +27,11 @@ const listSchema = z.array(
 export default async function StudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; vista?: string | string[] }>;
 }) {
-  await requireMember(STAFF_ROLES);
-  const { q } = await searchParams;
+  const member = await requireMember(STAFF_ROLES);
+  const { q, vista } = await searchParams;
+  const view = parseView(vista);
   const search = typeof q === "string" ? q.trim().slice(0, 80) : "";
 
   const supabase = await createClient();
@@ -38,6 +41,26 @@ export default async function StudentsPage({
     .order("last_name")
     .order("first_name")
     .limit(LIMIT);
+
+  let absenceDays = 14;
+  if (view === "activos") query = query.eq("display_status", "activo");
+  if (view === "vencidos") query = query.eq("display_status", "vencido");
+  if (view === "interesados") query = query.in("status", ["interesado", "prueba"]);
+  if (view === "nuevos") {
+    const since = new Date();
+    since.setDate(since.getDate() - NEW_DAYS);
+    query = query.gte("created_at", since.toISOString()).neq("status", "baja");
+  }
+  if (view === "ausentados") {
+    const settings = await supabase
+      .from("gym_settings")
+      .select("absence_days")
+      .eq("gym_id", member.gym_id)
+      .single();
+    if (settings.error) throw new Error("No se pudo leer la configuración");
+    absenceDays = z.number().parse(settings.data.absence_days);
+    query = query.eq("status", "activo").gte("days_absent", absenceDays);
+  }
 
   // Se quitan los caracteres con significado en los filtros de PostgREST.
   const terms = search.replace(/[,()"\\%*_.:]/g, " ").split(/\s+/).filter(Boolean);
@@ -66,7 +89,28 @@ export default async function StudentsPage({
           Nuevo socio
         </Link>
       </div>
-      <form role="search" className="flex gap-2">
+      <nav aria-label="Vistas de socios" className="flex gap-2 overflow-x-auto">
+        {Object.entries(VIEWS).map(([key, label]) => (
+          <Link
+            key={key}
+            href={`/panel/alumnos?vista=${key}`}
+            aria-current={key === view ? "page" : undefined}
+            className={`t-button flex min-h-12 shrink-0 items-center rounded-md border px-4 ${
+              key === view ? "bg-primary text-primary-foreground" : ""
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {view === "ausentados" &&
+        (member.role === "administrador" ? (
+          <AbsenceForm days={absenceDays} />
+        ) : (
+          <p className="t-secondary">Sin venir hace {absenceDays} días o más.</p>
+        ))}
+      <form key={view} role="search" className="flex gap-2">
+        <input type="hidden" name="vista" value={view} />
         <input
           name="q"
           type="search"
@@ -80,12 +124,14 @@ export default async function StudentsPage({
       </form>
       {students.length === 0 ? (
         <p className="t-body">
-          {search ? "No hay alumnos que coincidan." : "Todavía no hay alumnos cargados."}
+          {search || view !== "todos"
+            ? "No hay alumnos que coincidan."
+            : "Todavía no hay alumnos cargados."}
         </p>
       ) : (
         <ul className="divide-y">
           {students.map((student) => {
-            const url = whatsappUrl(student.phone, student.first_name);
+            const url = whatsappUrl(student.phone, messageFor(view, student.first_name));
             return (
               <li key={student.id} className="flex items-center gap-3 py-2">
                 <Link href={`/panel/alumnos/${student.id}`} className="min-h-12 flex-1">
