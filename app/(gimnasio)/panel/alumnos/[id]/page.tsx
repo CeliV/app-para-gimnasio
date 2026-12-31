@@ -8,6 +8,7 @@ import { STATUS_LABELS, STATUSES } from "@/lib/students/schema";
 import { createClient } from "@/lib/supabase/server";
 import { StudentForm } from "../student-form";
 import { AccountForm } from "./account-form";
+import { FeeSection } from "./fee-section";
 
 export const metadata: Metadata = { title: "Ficha del alumno" };
 
@@ -83,6 +84,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           Ficha de salud
         </Link>
       </div>
+      <FeeSection studentId={id} canCharge={member.role !== "profesor"} />
       <StudentForm id={id} initial={data} />
       {member.role === "administrador" && (
         <section className="space-y-3">
