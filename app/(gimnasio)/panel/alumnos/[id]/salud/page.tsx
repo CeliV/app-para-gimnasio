@@ -5,23 +5,11 @@ import { z } from "zod";
 import { STAFF_ROLES } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { CONSENT_VERSION } from "@/lib/health/consent";
+import { getHealthSheet } from "@/lib/health/sheet";
 import { createClient } from "@/lib/supabase/server";
 import { HealthForm } from "./health-form";
 
 export const metadata: Metadata = { title: "Ficha de salud" };
-
-const sheetSchema = z.object({
-  record: z
-    .object({
-      weight_kg: z.number().nullable(),
-      goal: z.string().nullable(),
-      injuries: z.string().nullable(),
-      emergency_contact_name: z.string().nullable(),
-      emergency_contact_phone: z.string().nullable(),
-    })
-    .nullable(),
-  consent: z.object({ text_version: z.string() }).nullable(),
-});
 
 export default async function HealthPage({ params }: { params: Promise<{ id: string }> }) {
   await requireMember(STAFF_ROLES);
@@ -37,10 +25,7 @@ export default async function HealthPage({ params }: { params: Promise<{ id: str
   if (student.error) throw new Error("No se pudo cargar el alumno");
   if (!student.data) notFound();
 
-  // Cada lectura queda registrada en health_access_log.
-  const sheet = await supabase.rpc("get_health_record", { p_student_id: id });
-  if (sheet.error) throw new Error("No se pudo cargar la ficha");
-  const { record, consent } = sheetSchema.parse(sheet.data);
+  const { initial, consentVersion } = await getHealthSheet(id);
 
   return (
     <div className="space-y-6">
@@ -55,14 +40,8 @@ export default async function HealthPage({ params }: { params: Promise<{ id: str
       </div>
       <HealthForm
         studentId={id}
-        needsConsent={consent?.text_version !== CONSENT_VERSION}
-        initial={{
-          weight_kg: record?.weight_kg?.toString() ?? "",
-          goal: record?.goal ?? "",
-          injuries: record?.injuries ?? "",
-          emergency_contact_name: record?.emergency_contact_name ?? "",
-          emergency_contact_phone: record?.emergency_contact_phone ?? "",
-        }}
+        needsConsent={consentVersion !== CONSENT_VERSION}
+        initial={initial}
       />
     </div>
   );

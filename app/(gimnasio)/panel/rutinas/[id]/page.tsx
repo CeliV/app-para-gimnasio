@@ -15,6 +15,7 @@ const routineSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   archived_at: z.string().nullable(),
+  owner_student_id: z.uuid().nullable(),
 });
 const rowsSchema = z.array(
   z.object({
@@ -37,7 +38,7 @@ export default async function RoutinePage({ params }: { params: Promise<{ id: st
 
   const supabase = await createClient();
   const [routine, rows, students, exercises] = await Promise.all([
-    supabase.from("routines").select("name, description, archived_at").eq("id", id).is("owner_student_id", null).maybeSingle(),
+    supabase.from("routines").select("name, description, archived_at, owner_student_id").eq("id", id).maybeSingle(),
     supabase
       .from("routine_exercises")
       .select("id, exercise_id, day_number, sets, reps, target_weight_kg")
@@ -52,13 +53,14 @@ export default async function RoutinePage({ params }: { params: Promise<{ id: st
 
   const data = routineSchema.parse(routine.data);
   const list = rowsSchema.parse(rows.data);
-  const canEdit = member.role !== "recepcion";
+  const canEdit = member.role !== "recepcion" && !data.owner_student_id;
 
   if (!canEdit) {
     const names = new Map(exercises.map((e) => [e.id, e.name]));
     return (
       <div className="space-y-4">
         <h1 className="t-h1">{data.name}</h1>
+        {data.owner_student_id && <p className="t-secondary">Versión modificada por el alumno.</p>}
         <ul className="divide-y">
           {list.map((row) => (
             <li key={row.id} className="t-body py-2">

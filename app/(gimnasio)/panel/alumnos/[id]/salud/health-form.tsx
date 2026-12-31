@@ -11,10 +11,12 @@ export function HealthForm({
   studentId,
   initial,
   needsConsent,
+  acceptLabel = "El alumno lo leyó y lo acepta",
 }: {
   studentId: string;
   initial: HealthValues;
   needsConsent: boolean;
+  acceptLabel?: string;
 }) {
   const [state, action, pending] = useActionState<HealthState, FormData>(
     saveHealth.bind(null, studentId),
@@ -49,7 +51,7 @@ export function HealthForm({
           <p className="t-body">{CONSENT_TEXT}</p>
           <label className="flex min-h-12 items-center gap-3">
             <input name="consent" type="checkbox" required className="size-6" />
-            <span className="t-body">El alumno lo leyó y lo acepta</span>
+            <span className="t-body">{acceptLabel}</span>
           </label>
         </div>
       )}

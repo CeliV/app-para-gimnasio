@@ -15,7 +15,8 @@ export async function saveHealth(
   _: HealthState,
   formData: FormData,
 ): Promise<HealthState> {
-  await requireMember(STAFF_ROLES);
+  // La RPC limita al alumno a su propia ficha.
+  await requireMember([...STAFF_ROLES, "alumno"]);
   const values: HealthValues = Object.fromEntries(
     HEALTH_FIELDS.map((field) => [field, String(formData.get(field) ?? "")]),
   );
@@ -37,5 +38,6 @@ export async function saveHealth(
   if (error) return { values, error: "No se pudo guardar la ficha." };
 
   revalidatePath(`/panel/alumnos/${studentId}/salud`);
+  revalidatePath("/alumno/ficha");
   return { values, success: "Ficha guardada." };
 }

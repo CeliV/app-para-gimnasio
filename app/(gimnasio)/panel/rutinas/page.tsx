@@ -4,6 +4,7 @@ import { z } from "zod";
 import { STAFF_ROLES } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { ChangeRequests } from "./requests";
 
 export const metadata: Metadata = { title: "Rutinas" };
 
@@ -25,6 +26,7 @@ export default async function RoutinesPage() {
   return (
     <div className="space-y-6">
       <h1 className="t-h1">Rutinas</h1>
+      {member.role !== "recepcion" && <ChangeRequests />}
       {member.role !== "recepcion" && (
         <div className="flex gap-2">
           <Link href="/panel/rutinas/nueva" className="t-button flex min-h-12 items-center rounded-md bg-primary px-4 text-primary-foreground">
